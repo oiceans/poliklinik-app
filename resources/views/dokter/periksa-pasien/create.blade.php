@@ -76,8 +76,6 @@
             </form>
         </div>
     </div>
-</x-layouts.app>
-
 @push('scripts')
 <script>
     (() => {
@@ -152,3 +150,4 @@
     })();
 </script>
 @endpush
+</x-layouts.app>

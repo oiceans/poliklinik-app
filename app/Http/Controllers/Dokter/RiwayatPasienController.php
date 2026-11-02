@@ -11,13 +11,24 @@ class RiwayatPasienController extends Controller
 {
     public function index()
     {
-        $riwayatPasien = Periksa::whereHas('daftarPoli.jadwalPeriksa', function($query) {
-            $query->where('id_dokter', Auth::id());
-        })->with([
-            'daftarPoli.pasien',
-            'daftarPoli.jadwalPeriksa.dokter',
-            'detailPeriksas.obat'
-        ])->orderBy('tgl_periksa', 'desc')->get();
+        $latestPeriksaIds = Periksa::query()
+            ->selectRaw('MAX(periksa.id)')
+            ->join('daftar_poli', 'periksa.id_daftar_poli', '=', 'daftar_poli.id')
+            ->join('jadwal_periksa', 'daftar_poli.id_jadwal', '=', 'jadwal_periksa.id')
+            ->where('jadwal_periksa.id_dokter', Auth::id())
+            ->groupBy('daftar_poli.id_jadwal', 'daftar_poli.no_antrian');
+
+        $riwayatPasien = Periksa::whereIn('periksa.id', $latestPeriksaIds)
+            ->whereHas('daftarPoli.jadwalPeriksa', function ($query) {
+                $query->where('id_dokter', Auth::id());
+            })
+            ->with([
+                'daftarPoli.pasien',
+                'daftarPoli.jadwalPeriksa.dokter',
+                'detailPeriksas.obat'
+            ])
+            ->orderBy('tgl_periksa', 'desc')
+            ->paginate(10);
 
         return view('dokter.riwayat-pasien.index', compact('riwayatPasien'));
     }
@@ -32,6 +43,8 @@ class RiwayatPasienController extends Controller
             'detailPeriksas.obat'
         ])->findOrFail($id);
 
-        return view('dokter.riwayat-pasien.show', compact('periksa'));
+        $jumlahObat = $periksa->detailPeriksas->count();
+
+        return view('dokter.riwayat-pasien.show', compact('periksa', 'jumlahObat'));
     }
 }

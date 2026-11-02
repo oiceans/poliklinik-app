@@ -69,6 +69,7 @@
             <div class="card-body p-0">
                 <div class="px-6 py-4 border-b border-slate-200">
                     <h3 class="font-bold text-slate-800">Obat yang Diresepkan</h3>
+                    <p class="mt-1 text-sm text-slate-500">{{ $jumlahObat }} obat diresepkan</p>
                 </div>
                 <div class="p-0">
                     @if($periksa->detailPeriksas && $periksa->detailPeriksas->count() > 0)
