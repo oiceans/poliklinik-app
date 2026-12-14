@@ -70,10 +70,15 @@
                 <i class="fas fa-bed-pulse w-4 text-center"></i>
                 Manajemen Pasien
             </a>
-            <a href="{{route('obat.index') }}"
-                class="{{ $baseLink }} {{request()->routeIs('obat.*') ? $active : $inactive }}">
+            <a href="{{ route('obat.index') }}"
+                class="{{ $baseLink }} {{ request()->routeIs('obat.*') ? $active : $inactive }}">
                 <i class="fas fa-pills w-4 text-center"></i>
                 Manajemen Obat
+            </a>
+            <a href="{{ route('admin.profile') }}"
+                class="{{ $baseLink }} {{ request()->routeIs('admin.profile*') ? $active : $inactive }}">
+                <i class="fas fa-user-gear w-4 text-center"></i>
+                Profile
             </a>
         </div>
         @endif
@@ -93,12 +98,21 @@
                 <i class="fas fa-house-medical w-4 text-center"></i>
                 Dashboard Pasien
             </a>
-             <a href="{{ route('pasien.daftar') }}"
+            <a href="{{ route('pasien.daftar') }}"
                 class="{{ $baseLink }} {{ request()->routeIs('pasien.daftar') ? $active : $inactive }}">
-                <i class="fas fa-house-medical w-4 text-center"></i>
+                <i class="fas fa-calendar-plus w-4 text-center"></i>
                 Pendaftaran Periksa
             </a>
-
+            <a href="{{ route('pasien.riwayat') }}"
+                class="{{ $baseLink }} {{ request()->routeIs('pasien.riwayat*') ? $active : $inactive }}">
+                <i class="fas fa-clock-rotate-left w-4 text-center"></i>
+                Riwayat Periksa
+            </a>
+            <a href="{{ route('pasien.profile') }}"
+                class="{{ $baseLink }} {{ request()->routeIs('pasien.profile*') ? $active : $inactive }}">
+                <i class="fas fa-user-gear w-4 text-center"></i>
+                Profile
+            </a>
 
         </div>
         @endif
@@ -118,24 +132,28 @@
                 <i class="fas fa-stethoscope w-4 text-center"></i>
                 Dashboard Dokter
             </a>
-            <a href="{{route('jadwal-periksa.index') }}"
-                class="{{ $baseLink }} {{request()->routeIs('jadwal-periksa.*') ? $active : $inactive }}">
+            <a href="{{ route('jadwal-periksa.index') }}"
+                class="{{ $baseLink }} {{ request()->routeIs('jadwal-periksa.*') ? $active : $inactive }}">
                 <i class="fas fa-calendar-days w-4 text-center"></i>
                 Jadwal Periksa
             </a>
-            <a href="{{route('periksa-pasien.index') }}"
-                class="{{ $baseLink }} {{request()->routeIs('periksa-pasien.*') ? $active : $inactive }}">
+            <a href="{{ route('periksa-pasien.index') }}"
+                class="{{ $baseLink }} {{ request()->routeIs('periksa-pasien.*') ? $active : $inactive }}">
                 <i class="fas fa-notes-medical w-4 text-center"></i>
                 Periksa Pasien
             </a>
-            <a href="{{route('riwayat-pasien.index') }}"
-                class="{{ $baseLink }} {{request()->routeIs('riwayat-pasien.*') ? $active : $inactive }}">
+            <a href="{{ route('riwayat-pasien.index') }}"
+                class="{{ $baseLink }} {{ request()->routeIs('riwayat-pasien.*') ? $active : $inactive }}">
                 <i class="fas fa-clock-rotate-left w-4 text-center"></i>
                 Riwayat Pasien
             </a>
+            <a href="{{ route('dokter.profile') }}"
+                class="{{ $baseLink }} {{ request()->routeIs('dokter.profile*') ? $active : $inactive }}">
+                <i class="fas fa-user-gear w-4 text-center"></i>
+                Profile
+            </a>
         </div>
         @endif
-
     </div>
 
 

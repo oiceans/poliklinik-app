@@ -8,6 +8,8 @@ use App\Http\Controllers\Dokter\JadwalPeriksaController;
 use App\Http\Controllers\Dokter\PeriksaPasienController;
 use App\Http\Controllers\Dokter\RiwayatPasienController;
 use App\Http\Controllers\Pasien\PoliController;
+use App\Http\Controllers\Pasien\RiwayatPeriksaController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\AuthController;
 use Illuminate\Support\Facades\Route;
 
@@ -21,13 +23,38 @@ Route::get('/register', [AuthController::class, 'showRegister']);
 Route::post('/register', [AuthController::class, 'register'])->name('register');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
+Route::middleware('auth')->get('/profile', function (\Illuminate\Http\Request $request) {
+    /** @var \App\Models\User|null $user */
+    $user = $request->user();
+
+    return match ($user?->role) {
+        'admin' => redirect()->route('admin.profile'),
+        'dokter' => redirect()->route('dokter.profile'),
+        'pasien' => redirect()->route('pasien.profile'),
+        default => abort(403),
+    };
+})->name('profile');
+
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
     Route::get('/dashboard', function () {
         return view('admin.dashboard');
     })->name('admin.dashboard');
+
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('admin.profile');
+    Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('admin.profile.password');
+
     Route::resource('polis', AdminPoliController::class);
+
+    Route::get('dokter/export/excel', [DokterController::class, 'exportExcel'])->name('dokter.export.excel');
+    Route::get('dokter/export/pdf', [DokterController::class, 'exportPdf'])->name('dokter.export.pdf');
     Route::resource('dokter', DokterController::class);
+
+    Route::get('pasien/export/excel', [PasienController::class, 'exportExcel'])->name('pasien.export.excel');
+    Route::get('pasien/export/pdf', [PasienController::class, 'exportPdf'])->name('pasien.export.pdf');
     Route::resource('pasien', PasienController::class);
+
+    Route::get('obat/export/excel', [ObatController::class, 'exportExcel'])->name('obat.export.excel');
+    Route::get('obat/export/pdf', [ObatController::class, 'exportPdf'])->name('obat.export.pdf');
     Route::resource('obat', ObatController::class);
 });
 
@@ -35,6 +62,9 @@ Route::middleware(['auth', 'role:dokter'])->prefix('dokter')->group(function () 
     Route::get('/dashboard', function () {
         return view('dokter.dashboard');
     })->name('dokter.dashboard');
+
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('dokter.profile');
+    Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('dokter.profile.password');
 
     Route::resource('jadwal-periksa', JadwalPeriksaController::class);
 
@@ -56,16 +86,12 @@ Route::middleware(['auth', 'role:pasien'])->prefix('pasien')->group(function () 
         return view('pasien.dashboard');
     })->name('pasien.dashboard');
 
-        Route::get('/daftar', [PoliController::class, 'get'])->name('pasien.daftar');
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('pasien.profile');
+    Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('pasien.profile.password');
 
-    Route::post('/daftar', [PoliController::class, 'submit'])
-        ->name('pasien.daftar.submit');
+    Route::get('/daftar', [PoliController::class, 'get'])->name('pasien.daftar');
+    Route::post('/daftar', [PoliController::class, 'submit'])->name('pasien.daftar.submit');
+
+    Route::get('/riwayat', [RiwayatPeriksaController::class, 'index'])->name('pasien.riwayat');
+    Route::get('/riwayat/{id}', [RiwayatPeriksaController::class, 'show'])->name('pasien.riwayat.detail');
 });
-
-if (app()->environment('local')) {
-    Route::get('/preview/dashboard/{role}', function (string $role) {
-        abort_unless(in_array($role, ['admin', 'dokter', 'pasien'], true), 404);
-
-        return view("{$role}.dashboard");
-    })->whereIn('role', ['admin', 'dokter', 'pasien'])->name('preview.dashboard');
-}

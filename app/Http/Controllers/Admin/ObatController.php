@@ -2,9 +2,12 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Exports\ObatExport;
 use App\Http\Controllers\Controller;
 use App\Models\Obat;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
+use Maatwebsite\Excel\Facades\Excel;
 
 class ObatController extends Controller
 {
@@ -12,6 +15,19 @@ class ObatController extends Controller
     {
         $obats = Obat::all();
         return view('admin.obat.index', compact('obats'));
+    }
+
+    public function exportExcel()
+    {
+        return Excel::download(new ObatExport, 'data-obat.xlsx');
+    }
+
+    public function exportPdf()
+    {
+        $obats = Obat::all();
+        $pdf = Pdf::loadView('admin.obat.pdf', compact('obats'))->setPaper('a4', 'portrait');
+
+        return $pdf->download('data-obat.pdf');
     }
 
     public function create()
@@ -24,13 +40,15 @@ class ObatController extends Controller
         $request->validate([
             'nama_obat' => 'required|string|max:255',
             'kemasan' => 'required|string',
+            'stok' => 'required|integer|min:0',
             'harga' => 'required|numeric',
         ]);
 
         Obat::create([
             'nama_obat' => $request->nama_obat,
             'kemasan' => $request->kemasan,
-            'harga' => $request->harga
+            'stok' => $request->stok,
+            'harga' => $request->harga,
         ]);
 
         return redirect()
@@ -46,11 +64,13 @@ class ObatController extends Controller
             'obat' => $obat
         ]);
     }
-public function update(Request $request, string $id)
+
+    public function update(Request $request, string $id)
     {
         $request->validate([
             'nama_obat' => 'required|string',
             'kemasan' => 'nullable|string',
+            'stok' => 'required|integer|min:0',
             'harga' => 'required|integer',
         ]);
 
@@ -58,7 +78,8 @@ public function update(Request $request, string $id)
         $obat->update([
             'nama_obat' => $request->nama_obat,
             'kemasan' => $request->kemasan,
-            'harga' => $request->harga
+            'stok' => $request->stok,
+            'harga' => $request->harga,
         ]);
 
         return redirect()

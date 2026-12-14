@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Dokter;
 
 use App\Http\Controllers\Controller;
 use App\Models\Periksa;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class RiwayatPasienController extends Controller
@@ -33,7 +32,7 @@ class RiwayatPasienController extends Controller
         return view('dokter.riwayat-pasien.index', compact('riwayatPasien'));
     }
 
-    public function show($id)
+    public function show(string|int $id)
     {
         $periksa = Periksa::whereHas('daftarPoli.jadwalPeriksa', function($query) {
             $query->where('id_dokter', Auth::id());

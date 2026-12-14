@@ -26,7 +26,7 @@ class PeriksaPasienController extends Controller
         return view('dokter.periksa-pasien.index', compact('daftarPasien'));
     }
 
-    public function create($id)
+    public function create(string|int $id)
     {
         $obats = Obat::all();
         return view('dokter.periksa-pasien.create', compact('obats', 'id'));
